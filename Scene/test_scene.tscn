@@ -51,11 +51,11 @@ mesh = SubResource("CapsuleMesh_1bbim")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
 shape = SubResource("ConvexPolygonShape3D_opetj")
 
-[node name="Node3D" type="Node3D" parent="Player"]
+[node name="Head" type="Node3D" parent="Player"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.740309, 0)
 
-[node name="Camera3D" type="Camera3D" parent="Player/Node3D"]
+[node name="Camera3D" type="Camera3D" parent="Player/Head"]
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.14194, 1.72551, -8.80262)
+transform = Transform3D(0.78978, 0.61339, 0, -0.61339, 0.78978, 0, 0, 0, 1, -1.23971, 2.17831, -8.72889)
 mesh = SubResource("BoxMesh_t4heg")

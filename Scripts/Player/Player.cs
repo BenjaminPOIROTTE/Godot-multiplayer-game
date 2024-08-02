@@ -1,14 +1,31 @@
 using Godot;
 using System;
+using System.Security.Cryptography;
 
 public partial class Player : CharacterBody3D
 {
 	public const float Speed = 5.0f;
 	public const float JumpVelocity = 4.5f;
+	public Node3D Head;
+	public Camera3D Eyes;
 
 	// Get the gravity from the project settings to be synced with RigidBody nodes.
 	public float gravity = ProjectSettings.GetSetting("physics/3d/default_gravity").AsSingle();
+	public float VerticalSens = 0.25f;
+	public float HorizontalSens = 0.01f;
 
+	public override void _Ready()
+	{
+		Head = FindChild("Head", true, false) as Node3D;
+		Eyes = Head.FindChild("Camera3D", true, false) as Camera3D;
+		if (Eyes == null)
+		{
+			GD.PrintErr("Bah non");
+		}
+		Input.MouseMode = Input.MouseModeEnum.Captured;
+	}
+
+	//Refresh every frame
 	public override void _PhysicsProcess(double delta)
 	{
 		Vector3 velocity = Velocity;
@@ -18,12 +35,12 @@ public partial class Player : CharacterBody3D
 			velocity.Y -= gravity * (float)delta;
 
 		// Handle Jump.
-		if (Input.IsActionJustPressed("ui_accept") && IsOnFloor())
+		if (Input.IsActionJustPressed("jump") && IsOnFloor())
 			velocity.Y = JumpVelocity;
 
 		// Get the input direction and handle the movement/deceleration.
 		// As good practice, you should replace UI actions with custom gameplay actions.
-		Vector2 inputDir = Input.GetVector("ui_left", "ui_right", "ui_up", "ui_down");
+		Vector2 inputDir = Input.GetVector("left", "right", "up", "down");
 		Vector3 direction = (Transform.Basis * new Vector3(inputDir.X, 0, inputDir.Y)).Normalized();
 		if (direction != Vector3.Zero)
 		{
@@ -38,5 +55,30 @@ public partial class Player : CharacterBody3D
 
 		Velocity = velocity;
 		MoveAndSlide();
+	}
+
+	public override void _UnhandledInput(InputEvent @event)
+	{
+		if (@event is InputEventMouseMotion mouseMotion)
+		{
+			RotateY(-mouseMotion.Relative.X * HorizontalSens);
+			Vector3 CamRotation = Eyes.RotationDegrees;
+			CamRotation.X -= mouseMotion.Relative.Y * VerticalSens;
+			CamRotation.X = Mathf.Clamp(CamRotation.X, -60, 40);
+			Eyes.RotationDegrees = CamRotation;
+		}
+		if (@event is InputEventJoypadMotion joymotion)
+		{
+			if (joymotion.Axis == JoyAxis.RightX || joymotion.Axis == JoyAxis.RightY)
+			{
+				float Xaxis = Input.GetJoyAxis(0, JoyAxis.RightX);
+				float Yaxis = Input.GetJoyAxis(0, JoyAxis.RightY);
+				RotateY(-Xaxis * HorizontalSens);
+				Vector3 CamRotation = Eyes.RotationDegrees;
+				CamRotation.X -= Yaxis * VerticalSens;
+				CamRotation.X = Mathf.Clamp(CamRotation.X, -60, 40);
+				Eyes.RotationDegrees = CamRotation;
+			}
+		}
 	}
 }
