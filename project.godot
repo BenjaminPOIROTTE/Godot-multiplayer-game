@@ -15,6 +15,10 @@ run/main_scene="res://Scene/test_scene.tscn"
 config/features=PackedStringArray("4.2", "C#", "Forward Plus")
 config/icon="res://icon.svg"
 
+[autoload]
+
+GameManager="*res://Scripts/GameMode/GameManager.cs"
+
 [dotnet]
 
 project/assembly_name="Mais_qui_veux_donc_devenir_riche_et_millionnaire"

@@ -13,7 +13,7 @@ public partial class Player : CharacterBody3D
 	public float gravity = ProjectSettings.GetSetting("physics/3d/default_gravity").AsSingle();
 	public float VerticalSens = 0.25f;
 	public float HorizontalSens = 0.01f;
-
+	
 	public override void _Ready()
 	{
 		Head = FindChild("Head", true, false) as Node3D;
@@ -22,12 +22,19 @@ public partial class Player : CharacterBody3D
 		{
 			GD.PrintErr("Bah non");
 		}
+		GetNode<MultiplayerSynchronizer>("MultiplayerSynchronizer").SetMultiplayerAuthority(int.Parse(Name));
+	
+
 		Input.MouseMode = Input.MouseModeEnum.Captured;
 	}
 
 	//Refresh every frame
 	public override void _PhysicsProcess(double delta)
 	{
+		//Permet d'eviter le controle des mouvements des autres joueurs
+		if(GetNode<MultiplayerSynchronizer>("MultiplayerSynchronizer").GetMultiplayerAuthority()==Multiplayer.GetUniqueId()){
+
+		
 		Vector3 velocity = Velocity;
 
 		// Add the gravity.
@@ -54,7 +61,7 @@ public partial class Player : CharacterBody3D
 		}
 
 		Velocity = velocity;
-		MoveAndSlide();
+		MoveAndSlide();}
 	}
 
 	public override void _UnhandledInput(InputEvent @event)
@@ -80,5 +87,11 @@ public partial class Player : CharacterBody3D
 				Eyes.RotationDegrees = CamRotation;
 			}
 		}
+	}
+
+	//Change le label pour afficher le nom inscrit par le joueur
+	public void SetUpPlayerName(string Name){
+		GetNode<Label3D>("PlayerName").Text=Name;
+		
 	}
 }
