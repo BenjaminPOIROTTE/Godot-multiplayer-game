@@ -24,17 +24,26 @@ public partial class Player : CharacterBody3D
 		}
 		GetNode<MultiplayerSynchronizer>("MultiplayerSynchronizer").SetMultiplayerAuthority(int.Parse(Name));
 	
-
+		
 		Input.MouseMode = Input.MouseModeEnum.Captured;
+  if (GetNode<MultiplayerSynchronizer>("MultiplayerSynchronizer").GetMultiplayerAuthority() == Multiplayer.GetUniqueId())
+        {
+            Eyes.Current = true;
+        }
+        else
+        {
+            Eyes.Current = false;
+        }
 	}
 
 	//Refresh every frame
 	public override void _PhysicsProcess(double delta)
 	{
+		
 		//Permet d'eviter le controle des mouvements des autres joueurs
 		if(GetNode<MultiplayerSynchronizer>("MultiplayerSynchronizer").GetMultiplayerAuthority()==Multiplayer.GetUniqueId()){
-
 		
+
 		Vector3 velocity = Velocity;
 
 		// Add the gravity.

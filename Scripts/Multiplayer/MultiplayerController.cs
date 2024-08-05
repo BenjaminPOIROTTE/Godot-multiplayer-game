@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Net.Security;
 
 public partial class MultiplayerController : Control
 {
@@ -37,7 +38,8 @@ public partial class MultiplayerController : Control
     private void ConnectedToServer()
     {
         GD.Print("Connected");
-		RpcId(1,"sendPlayerInformation",GetNode<LineEdit>("LineEdit").Text,Multiplayer.GetUniqueId());
+		RpcId(1,"sendPlayerInformation",GetNode<LineEdit>("NameLineEdit").Text,Multiplayer.GetUniqueId());
+		addPlayerInItemList();
     }
 
 /// <summary>
@@ -59,6 +61,8 @@ public partial class MultiplayerController : Control
     private void PeerConnected(long id)
     {
         GD.Print("Connection connected: "+id.ToString());
+		addPlayerInItemList();
+
     }
 
 
@@ -77,8 +81,8 @@ public partial class MultiplayerController : Control
 		peer.Host.Compress(ENetConnection.CompressionMode.RangeCoder); //On choisi le systeme de compression des packet envoyés
 
 		Multiplayer.MultiplayerPeer=peer;
-		GD.Print("Waiting for player");
-		sendPlayerInformation(GetNode<LineEdit>("LineEdit").Text,1); 
+		GD.Print("Waiting for player ip = "+ address +"  port:"+port);
+		sendPlayerInformation(GetNode<LineEdit>("NameLineEdit").Text,1); 
 	}
 
 	/// <summary>
@@ -86,6 +90,9 @@ public partial class MultiplayerController : Control
 	/// </summary>
 	public void _on_join_button_down()
 	{
+		address =GetNode<LineEdit>("IpLineEdit").Text; 
+		port =GetNode<LineEdit>("PortLineEdit").Text.ToInt(); 
+
 		peer = new ENetMultiplayerPeer();
 		peer.CreateClient(address,port);
 
@@ -115,12 +122,15 @@ public partial class MultiplayerController : Control
 		GetTree().Root.AddChild(scene);
 		this.Hide();//je cache le HUD de connexion
 	}
+
 [Rpc(MultiplayerApi.RpcMode.AnyPeer)]
 	private void sendPlayerInformation(string name,int id){ 
 		PlayerInfo playerInfo=new PlayerInfo(){ //je cree un nouveau joueur
 			Name =name,
 			Id=id
+			
 		};
+		addPlayerInItemList();
 		if(!GameManager.players.Contains(playerInfo)){//on verifie que le joueur sois pas deja la pour eviter les cimetiere indien comme le pc de quentin
 			GameManager.players.Add(playerInfo);
 		}
@@ -130,7 +140,29 @@ public partial class MultiplayerController : Control
 			{
 				Rpc("sendPlayerInformation",item.Name,item.Id);
 			}
+			
 		}
+	}
+
+	private void addPlayerInItemList()
+	{	
+	
+		 ItemList playerlist=GetNode<ItemList>("PlayerList"); 
+		 GD.PrintRaw(playerlist);
+		 playerlist.Clear();
+		 foreach (var item in GameManager.players)
+		 {
+			playerlist.AddItem(item.Name,null,true);
+		 }
+	}
+
+
+	public void _on_test_co_button_button_down(){
+		GetNode<LineEdit>("IpLineEdit").Text="127.0.0.1"; 
+		
+		GetNode<LineEdit>("PortLineEdit").Text="8910"; 
+
+		GD.Print(GetNode<LineEdit>("PortLineEdit").Text+GetNode<LineEdit>("IpLineEdit").Text);
 	}
 
 }
