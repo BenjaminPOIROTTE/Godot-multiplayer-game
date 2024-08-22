@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.Net.Security;
+using System.Runtime.CompilerServices;
 
 public partial class MultiplayerController : Control
 {
@@ -12,6 +13,7 @@ public partial class MultiplayerController : Control
 
 	private Label errorLab;
 	private ENetMultiplayerPeer peer;
+	private List<PlayerInfo> privatePLayer = new List<PlayerInfo>();
 
 	// Called when the node enters the scene tree for the first time.
 	/// <summary>
@@ -43,7 +45,7 @@ public partial class MultiplayerController : Control
 	private void ConnectedToServer()
 	{
 		GD.Print("Connected");
-		RpcId(1, "sendPlayerInformation", GetNode<LineEdit>("NameLineEdit").Text, Multiplayer.GetUniqueId());
+		RpcId(1, "sendPlayerInformation", GetNode<LineEdit>("NameLineEdit").Text, Multiplayer.GetUniqueId(), "server");
 		addPlayerInItemList();
 		errorLab.Text = "Connected to server";
 
@@ -58,7 +60,7 @@ public partial class MultiplayerController : Control
 	private void PeerDisconnected(long id)
 	{
 		GD.Print("Player disconnected: " + id.ToString());
-		errorLab.Text = id.ToString()+" Disconnected from server";
+		errorLab.Text = id.ToString() + " Disconnected from server";
 		if (id.ToString() == "1")
 		{
 			// Si l'hôte se déconnecte, informer tous les clients de se déconnecter aussi
@@ -100,7 +102,7 @@ public partial class MultiplayerController : Control
 
 		Multiplayer.MultiplayerPeer = peer;
 		GD.Print("Waiting for player ip = " + address + "  port:" + port);
-		sendPlayerInformation(GetNode<LineEdit>("NameLineEdit").Text, 1);
+		sendPlayerInformation(GetNode<LineEdit>("NameLineEdit").Text, 1, "create");
 		GetNode<LineEdit>("IpLineEdit").Hide();
 		GetNode<LineEdit>("PortLineEdit").Hide();
 		GetNode<Button>("Join").Hide();
@@ -155,27 +157,48 @@ public partial class MultiplayerController : Control
 	}
 
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer)]
-	private void sendPlayerInformation(string name, int id)
+	private void sendPlayerInformation(string name, int id, string func)
 	{
 		PlayerInfo playerInfo = new PlayerInfo()
 		{ //je cree un nouveau joueur
 			Name = name,
 			Id = id
-
 		};
 
-		if (!GameManager.players.Contains(playerInfo))
-		{//on verifie que le joueur sois pas deja la pour eviter les cimetiere indien comme le pc de quentin
+		if (func == "create" && Multiplayer.IsServer())
+		{
 			GameManager.players.Add(playerInfo);
 		}
 
-		if (Multiplayer.IsServer())
+		if (func == "marabout" && !Multiplayer.IsServer())
+		{//on verifie que le joueur sois pas deja la pour eviter les cimetiere indien comme le pc de quentin
+			privatePLayer.Add(playerInfo);
+		}
+
+		if (func == "marabout" && Multiplayer.IsServer() && !GameManager.players.Contains(playerInfo))
+		{
+			GameManager.players.Add(playerInfo);
+		}
+
+		if (func == "valider" && !Multiplayer.IsServer())
+		{
+			GD.Print(privatePLayer);
+			GameManager.players.Clear();
+			foreach (PlayerInfo player in privatePLayer)
+			{
+				GameManager.players.Add(player);
+			}
+			privatePLayer.Clear();
+		}
+
+		if (Multiplayer.IsServer() && func == "server")
 		{ //si on est le serv on envois au autre joueurs les info du ptit nouveau
+			GameManager.players.Add(playerInfo);
 			foreach (var item in GameManager.players)
 			{
-				Rpc("sendPlayerInformation", item.Name, item.Id);
+				Rpc("sendPlayerInformation", item.Name, item.Id, "marabout");
 			}
-
+			Rpc("sendPlayerInformation", "0", "0", "valider");
 		}
 		addPlayerInItemList();
 	}
@@ -183,12 +206,12 @@ public partial class MultiplayerController : Control
 
 	private void ReturnToMenu()
 	{
-		
+
 		// Charger la scène du menu pour tous les joueurs
 		var menuScene = ResourceLoader.Load<PackedScene>("res://Scene/HudConnectionMultiplayer.tscn").Instantiate();
 		GetTree().Root.AddChild(menuScene);
 		GameManager.players.Clear();
-		
+
 		this.QueueFree(); // Supprime l'ancienne scène
 	}
 
