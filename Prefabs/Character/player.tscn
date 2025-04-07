@@ -1,6 +1,6 @@
 [gd_scene load_steps=6 format=3 uid="uid://csqdkfcv1kvbk"]
 
-[ext_resource type="Script" path="res://Scripts/Player/Player.cs" id="1_w5pt8"]
+[ext_resource type="Script" uid="uid://3pudy74yt0il" path="res://Scripts/Player/Player.cs" id="1_w5pt8"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_1bbim"]
 
@@ -31,6 +31,13 @@ shape = SubResource("ConvexPolygonShape3D_opetj")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.740309, 0)
 
 [node name="Camera3D" type="Camera3D" parent="Head"]
+
+[node name="Interaction" type="RayCast3D" parent="Head/Camera3D"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, -0.754869)
+target_position = Vector3(0, -3, 0)
+
+[node name="MarkerHand" type="Marker3D" parent="Head/Camera3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.1705)
 
 [node name="MeshInstance3D3" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.25, 0, 0, 0, 0.25, 0, 0, 0, 1.06209, 0.249276, 0.00397277, -0.603632)

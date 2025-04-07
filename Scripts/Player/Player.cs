@@ -9,6 +9,11 @@ public partial class Player : CharacterBody3D
 	public Node3D Head;
 	public Camera3D Eyes;
 
+	public Marker3D MarkerHand;
+	public RayCast3D Interaction;
+
+	public RigidBody3D PickedObject;
+	private int PullPower=4;
 	// Get the gravity from the project settings to be synced with RigidBody nodes.
 	public float gravity = ProjectSettings.GetSetting("physics/3d/default_gravity").AsSingle();
 	public float VerticalSens = 0.25f;
@@ -18,10 +23,10 @@ public partial class Player : CharacterBody3D
 	{
 		Head = FindChild("Head", true, false) as Node3D;
 		Eyes = Head.FindChild("Camera3D", true, false) as Camera3D;
-		if (Eyes == null)
-		{
-			GD.PrintErr("Bah non");
-		}
+		MarkerHand = FindChild("MarkerHand", true, false) as Marker3D;
+		Interaction = FindChild("Interaction", true, false) as RayCast3D;
+
+	
 		GetNode<MultiplayerSynchronizer>("MultiplayerSynchronizer").SetMultiplayerAuthority(int.Parse(Name));
 	
 		
@@ -102,5 +107,11 @@ public partial class Player : CharacterBody3D
 	public void SetUpPlayerName(string Name){
 		GetNode<Label3D>("PlayerName").Text=Name;
 		
+	}
+
+	public void _on_interaction_tree_entered(InputEvent @event)
+	{
+				GD.Print("ENTERED");
+
 	}
 }

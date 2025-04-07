@@ -1,0 +1,44 @@
+[gd_scene load_steps=7 format=3 uid="uid://bevm2nf58wmg6"]
+
+[ext_resource type="Texture2D" uid="uid://khlsqses4e6u" path="res://addons/kenney_prototype_textures/orange/texture_01.png" id="1_kuka8"]
+[ext_resource type="ArrayMesh" uid="uid://dfmbmddxxptw3" path="res://Assets/Model/key.obj" id="2_1wjbk"]
+[ext_resource type="PackedScene" uid="uid://csqdkfcv1kvbk" path="res://Prefabs/Character/player.tscn" id="3_ppmqy"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ntc0e"]
+albedo_texture = ExtResource("1_kuka8")
+
+[sub_resource type="BoxMesh" id="BoxMesh_fwlrt"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kuka8"]
+size = Vector3(0.0854492, 1.3985, 0.501953)
+
+[node name="Node3D" type="Node3D"]
+
+[node name="Ground" type="CSGMesh3D" parent="."]
+transform = Transform3D(33.468, 0, 0, 0, 0.151, 0, 0, 0, 22.619, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_ntc0e")
+use_collision = true
+mesh = SubResource("BoxMesh_fwlrt")
+
+[node name="Node3D" type="Node3D" parent="."]
+
+[node name="0" type="Node3D" parent="Node3D" groups=["PlayerSpawnPoints"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.80318, 6.40058)
+
+[node name="1" type="Node3D" parent="Node3D" groups=["PlayerSpawnPoints"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.23062, 1.24234, -5.37121)
+
+[node name="Player" parent="." instance=ExtResource("3_ppmqy")]
+
+[node name="KeyRigidBody" type="RigidBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.524566, 2.86693, -7.51085)
+mass = 0.03
+
+[node name="LeyCollisionShape3D" type="CollisionShape3D" parent="KeyRigidBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.457275, 1.09598, 0.249023)
+shape = SubResource("BoxShape3D_kuka8")
+
+[node name="MeshKey" type="MeshInstance3D" parent="KeyRigidBody/LeyCollisionShape3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.756409, 0)
+mesh = ExtResource("2_1wjbk")
+skeleton = NodePath("../..")

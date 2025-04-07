@@ -1,6 +1,6 @@
 [gd_scene load_steps=8 format=3 uid="uid://bcqek1t6kmely"]
 
-[ext_resource type="Script" path="res://Scripts/SceneManager/SceneManagerTestMultiplayer3D.cs" id="1_4y778"]
+[ext_resource type="Script" uid="uid://bwcbqkjyjsgtn" path="res://Scripts/SceneManager/SceneManagerTestMultiplayer3D.cs" id="1_4y778"]
 [ext_resource type="PackedScene" uid="uid://csqdkfcv1kvbk" path="res://Prefabs/Character/player.tscn" id="2_uvd8e"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_bkalh"]
