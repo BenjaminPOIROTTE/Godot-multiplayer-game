@@ -1,7 +1,9 @@
-[gd_scene load_steps=8 format=3 uid="uid://bcqek1t6kmely"]
+[gd_scene load_steps=14 format=3 uid="uid://bcqek1t6kmely"]
 
 [ext_resource type="Script" uid="uid://bwcbqkjyjsgtn" path="res://Scripts/SceneManager/SceneManagerTestMultiplayer3D.cs" id="1_4y778"]
 [ext_resource type="PackedScene" uid="uid://csqdkfcv1kvbk" path="res://Prefabs/Character/player.tscn" id="2_uvd8e"]
+[ext_resource type="ArrayMesh" uid="uid://dfmbmddxxptw3" path="res://Assets/Model/key.obj" id="3_drweg"]
+[ext_resource type="Texture2D" uid="uid://khlsqses4e6u" path="res://addons/kenney_prototype_textures/orange/texture_01.png" id="3_x0xwl"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_bkalh"]
 sky_top_color = Color(0.791648, 3.85046e-07, 0.438853, 1)
@@ -21,6 +23,22 @@ glow_enabled = true
 [sub_resource type="BoxMesh" id="BoxMesh_o5kty"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_w6673"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ivum6"]
+albedo_texture = ExtResource("3_x0xwl")
+
+[sub_resource type="BoxMesh" id="BoxMesh_2f8a1"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_og3js"]
+size = Vector3(0.0854492, 1.3985, 0.501953)
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_x0xwl"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:rotation")
+properties/1/spawn = true
+properties/1/replication_mode = 1
 
 [node name="TestMultiplayer3d" type="Node3D"]
 script = ExtResource("1_4y778")
@@ -50,3 +68,25 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.80318, 6.40058)
 
 [node name="1" type="Node3D" parent="Node3D" groups=["PlayerSpawnPoints"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.23062, 1.24234, -5.37121)
+
+[node name="Ground2" type="CSGMesh3D" parent="."]
+transform = Transform3D(33.468, 0, 0, 0, 0.151, 0, 0, 0, 22.619, 0, 0.0590634, 0)
+material_override = SubResource("StandardMaterial3D_ivum6")
+use_collision = true
+mesh = SubResource("BoxMesh_2f8a1")
+
+[node name="KeyRigidBody" type="RigidBody3D" parent="."]
+transform = Transform3D(2.855, 0, 0, 0, 2.855, 0, 0, 0, 2.855, -0.231508, 5.11837, -7.6462)
+mass = 0.098
+
+[node name="LeyCollisionShape3D" type="CollisionShape3D" parent="KeyRigidBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.457275, 1.09598, 0.249023)
+shape = SubResource("BoxShape3D_og3js")
+
+[node name="MeshKey" type="MeshInstance3D" parent="KeyRigidBody/LeyCollisionShape3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.756409, 0)
+mesh = ExtResource("3_drweg")
+skeleton = NodePath("../..")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="KeyRigidBody"]
+replication_config = SubResource("SceneReplicationConfig_x0xwl")

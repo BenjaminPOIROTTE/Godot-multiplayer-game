@@ -31,8 +31,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.23062, 1.24234, -5.37121)
 [node name="Player" parent="." instance=ExtResource("3_ppmqy")]
 
 [node name="KeyRigidBody" type="RigidBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.524566, 2.86693, -7.51085)
-mass = 0.03
+transform = Transform3D(2.855, 0, 0, 0, 2.855, 0, 0, 0, 2.855, -0.231508, 1.68094, -7.51085)
+mass = 0.098
 
 [node name="LeyCollisionShape3D" type="CollisionShape3D" parent="KeyRigidBody"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.457275, 1.09598, 0.249023)

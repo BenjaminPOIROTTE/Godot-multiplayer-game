@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Reflection.Metadata;
 using System.Security.Cryptography;
 
 public partial class Player : CharacterBody3D
@@ -12,7 +13,7 @@ public partial class Player : CharacterBody3D
 	public Marker3D MarkerHand;
 	public RayCast3D Interaction;
 
-	public RigidBody3D PickedObject;
+	public GodotObject PickedObject;
 	private int PullPower=4;
 	// Get the gravity from the project settings to be synced with RigidBody nodes.
 	public float gravity = ProjectSettings.GetSetting("physics/3d/default_gravity").AsSingle();
@@ -76,6 +77,20 @@ public partial class Player : CharacterBody3D
 
 		Velocity = velocity;
 		MoveAndSlide();}
+
+
+
+		if(PickedObject != null && PickedObject is RigidBody3D rigidBody)
+		{
+			var targetPosition = MarkerHand.GlobalTransform.Origin;
+			var objectPosition = rigidBody.GlobalTransform.Origin;
+
+			Vector3 direction = targetPosition - objectPosition;
+	
+
+	rigidBody.LinearVelocity = direction * PullPower;
+		}
+
 	}
 
 	public override void _UnhandledInput(InputEvent @event)
@@ -101,6 +116,17 @@ public partial class Player : CharacterBody3D
 				Eyes.RotationDegrees = CamRotation;
 			}
 		}
+
+		if(Input.IsActionJustPressed("action"))
+		{
+			pick_object();
+		}
+
+		if(Input.IsActionJustPressed("throw"))
+		{
+			Remove_Object();
+		}
+
 	}
 
 	//Change le label pour afficher le nom inscrit par le joueur
@@ -109,9 +135,23 @@ public partial class Player : CharacterBody3D
 		
 	}
 
-	public void _on_interaction_tree_entered(InputEvent @event)
+	public void pick_object()
 	{
-				GD.Print("ENTERED");
-
+				
+ 		GodotObject collider = Interaction.GetCollider();
+		
+		if (collider != null &&collider is RigidBody3D )
+		{
+			PickedObject = collider;
+		}
 	}
+
+	public void Remove_Object()
+	{
+		if(PickedObject!=null)
+		{
+			PickedObject =null;
+		}
+	}
+
 }
