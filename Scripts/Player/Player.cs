@@ -11,8 +11,10 @@ public partial class Player : CharacterBody3D
 	public Camera3D Eyes;
 
 	public Marker3D MarkerHand;
-	public RayCast3D Interaction;
+	public ShapeCast3D Interaction;
 
+	public Control PlayerMenu;
+	public Button ExitGameButton;
 	public GodotObject PickedObject;
 	private int PullPower=4;
 	// Get the gravity from the project settings to be synced with RigidBody nodes.
@@ -25,21 +27,24 @@ public partial class Player : CharacterBody3D
 		Head = FindChild("Head", true, false) as Node3D;
 		Eyes = Head.FindChild("Camera3D", true, false) as Camera3D;
 		MarkerHand = FindChild("MarkerHand", true, false) as Marker3D;
-		Interaction = FindChild("Interaction", true, false) as RayCast3D;
-
+		Interaction = FindChild("Interaction", true, false) as ShapeCast3D;
+		PlayerMenu = FindChild("PlayerMenu", true, false) as Control;
 	
 		GetNode<MultiplayerSynchronizer>("MultiplayerSynchronizer").SetMultiplayerAuthority(int.Parse(Name));
 	
 		
 		Input.MouseMode = Input.MouseModeEnum.Captured;
-  if (GetNode<MultiplayerSynchronizer>("MultiplayerSynchronizer").GetMultiplayerAuthority() == Multiplayer.GetUniqueId())
-        {
-            Eyes.Current = true;
-        }
-        else
-        {
-            Eyes.Current = false;
-        }
+  		if (GetNode<MultiplayerSynchronizer>("MultiplayerSynchronizer").GetMultiplayerAuthority() == Multiplayer.GetUniqueId())
+		{
+			Eyes.Current = true;
+		}
+		else
+		{
+			Eyes.Current = false;
+		}
+
+
+		PlayerMenu.Visible = false;
 	}
 
 	//Refresh every frame
@@ -91,6 +96,14 @@ public partial class Player : CharacterBody3D
 	rigidBody.LinearVelocity = direction * PullPower;
 		}
 
+		bool isMenuOpen = PlayerMenu.Visible;
+		if(Input.IsActionJustPressed("menu"))
+		{
+			PlayerMenu.Visible = !isMenuOpen;
+			Input.MouseMode = isMenuOpen ? Input.MouseModeEnum.Captured : Input.MouseModeEnum.Visible;
+		}
+	
+
 	}
 
 	public override void _UnhandledInput(InputEvent @event)
@@ -119,15 +132,38 @@ public partial class Player : CharacterBody3D
 
 		if(Input.IsActionJustPressed("action"))
 		{
-			pick_object();
+			Interact();
 		}
 
-		if(Input.IsActionJustPressed("throw"))
-		{
-			Remove_Object();
-		}
-
+	
 	}
+
+
+public void Interact()
+{	
+    if (Interaction.IsColliding())
+    {
+        var collider = Interaction.GetCollider(0) as Node;
+
+        if (collider == null)
+            return;
+
+        // Remonter au node principal si besoin
+        var interactible = collider.GetNodeOrNull<Node>("InteractibleComponent")
+                           ?? collider.GetParent()?.GetNodeOrNull<Node>("InteractibleComponent");
+;
+		GD.Print(interactible);
+        if (interactible != null && interactible != this)
+        {
+             interactible.Call("interact_with");
+        }
+    }
+
+}
+
+
+
+
 
 	//Change le label pour afficher le nom inscrit par le joueur
 	public void SetUpPlayerName(string Name){
@@ -135,23 +171,18 @@ public partial class Player : CharacterBody3D
 		
 	}
 
-	public void pick_object()
+
+
+
+
+	public void _on_exit_button_pressed()
 	{
-				
- 		GodotObject collider = Interaction.GetCollider();
-		
-		if (collider != null &&collider is RigidBody3D )
-		{
-			PickedObject = collider;
-		}
+		if (Multiplayer.MultiplayerPeer != null)
+	{
+		Multiplayer.MultiplayerPeer.Close();
+		Multiplayer.MultiplayerPeer = null;
 	}
 
-	public void Remove_Object()
-	{
-		if(PickedObject!=null)
-		{
-			PickedObject =null;
-		}
+	GetTree().ChangeSceneToFile("res://Scene/HudConnectionMultiplayer.tscn");
 	}
-
 }

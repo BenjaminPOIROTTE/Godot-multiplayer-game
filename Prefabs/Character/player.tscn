@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://csqdkfcv1kvbk"]
+[gd_scene format=3 uid="uid://csqdkfcv1kvbk"]
 
 [ext_resource type="Script" uid="uid://3pudy74yt0il" path="res://Scripts/Player/Player.cs" id="1_w5pt8"]
 
@@ -6,6 +6,8 @@
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_opetj"]
 points = PackedVector3Array(-0.125207, -0.532801, -0.480507, 0.0227831, 0.47607, 0.498884, 0.169713, 0.559144, 0.464172, 0.231051, -0.803591, 0.320455, 0.40741, 0.651043, -0.243523, -0.482789, 0.594843, 0.0822132, -0.362868, -0.682312, 0.289697, 0.469044, -0.654529, -0.0662713, -0.127444, 0.842701, -0.338103, -0.393435, -0.683942, -0.244717, 0.438255, 0.623309, 0.200849, 0.0841477, 0.977454, 0.114795, -0.0682023, -0.976458, -0.12927, 0.20055, -0.563129, -0.451454, -0.185527, 0.595453, -0.453475, -0.273363, 0.592268, 0.407754, -0.00693649, -0.476823, 0.49966, 0.375821, -0.588614, 0.316955, 0.111579, 0.563059, -0.481177, -0.41725, 0.527866, -0.270497, -0.484546, -0.596972, -0.0665097, -0.279747, 0.908561, 0.0533361, -0.250197, -0.880712, 0.205319, 0.263647, -0.902771, -0.127394, 0.293368, 0.871526, -0.157196, 0.373412, -0.526319, -0.328246, 0.499663, 0.476641, -0.00688856, 0.0531056, 0.875001, 0.324703, -0.154543, -0.590854, 0.465879, -0.0972799, -0.782358, -0.398188, -0.387649, -0.498171, 0.31565, -0.30068, -0.587995, -0.388901)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_swibr"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_0c5y8"]
 
@@ -17,36 +19,80 @@ properties/1/path = NodePath(".:rotation")
 properties/1/spawn = true
 properties/1/replication_mode = 1
 
-[node name="Player" type="CharacterBody3D"]
+[node name="Player" type="CharacterBody3D" unique_id=537134457]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.41126, 0)
 script = ExtResource("1_w5pt8")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1606898937]
 mesh = SubResource("CapsuleMesh_1bbim")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=985033117]
 shape = SubResource("ConvexPolygonShape3D_opetj")
 
-[node name="Head" type="Node3D" parent="."]
+[node name="Head" type="Node3D" parent="." unique_id=1899150359]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.740309, 0)
 
-[node name="Camera3D" type="Camera3D" parent="Head"]
+[node name="Camera3D" type="Camera3D" parent="Head" unique_id=1749336300]
 
-[node name="Interaction" type="RayCast3D" parent="Head/Camera3D"]
-transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, -0.754869)
-target_position = Vector3(0, -3, 0)
-
-[node name="MarkerHand" type="Marker3D" parent="Head/Camera3D"]
+[node name="MarkerHand" type="Marker3D" parent="Head/Camera3D" unique_id=2119471186]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.09639)
 
-[node name="MeshInstance3D3" type="MeshInstance3D" parent="."]
+[node name="Interaction" type="ShapeCast3D" parent="Head/Camera3D" unique_id=1794691802]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7816291, -1.2514865)
+shape = SubResource("SphereShape3D_swibr")
+max_results = 2
+collide_with_areas = true
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="." unique_id=1062653879]
 transform = Transform3D(0.25, 0, 0, 0, 0.25, 0, 0, 0, 1.06209, 0.249276, 0.00397277, -0.603632)
 mesh = SubResource("BoxMesh_0c5y8")
 
-[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1458415936]
 replication_config = SubResource("SceneReplicationConfig_5knnh")
 
-[node name="PlayerName" type="Label3D" parent="."]
+[node name="PlayerName" type="Label3D" parent="." unique_id=769677999]
 transform = Transform3D(-1, 0, 8.74228e-08, 0, 1, 0, -8.74228e-08, 0, -1, 0, 1.27966, 0)
 text = "NOM JOUEUR"
 uppercase = true
+
+[node name="PlayerMenu" type="Control" parent="." unique_id=613838468]
+layout_mode = 3
+anchor_left = -0.0030381945
+anchor_top = -0.0030864198
+anchor_right = 1.0030382
+anchor_bottom = 1.0030864
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+metadata/_edit_use_anchors_ = true
+
+[node name="BoxContainer" type="BoxContainer" parent="PlayerMenu" unique_id=1690726489]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -51.5
+offset_top = -29.0
+offset_right = 51.5
+offset_bottom = 29.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PlayerMenu/BoxContainer" unique_id=720063422]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="MenuPauseLabel" type="Label" parent="PlayerMenu/BoxContainer/VBoxContainer" unique_id=2122707354]
+layout_mode = 2
+text = "MENU PAUSE"
+
+[node name="ExitButton" type="Button" parent="PlayerMenu/BoxContainer/VBoxContainer" unique_id=1707340701]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+text = "EXIT"
+
+[connection signal="pressed" from="PlayerMenu/BoxContainer/VBoxContainer/ExitButton" to="." method="_on_exit_button_pressed"]

@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.CodeDom.Compiler;
 using System.Collections.Generic;
 using System.Net.Security;
 using System.Runtime.CompilerServices;
@@ -45,10 +46,19 @@ public partial class MultiplayerController : Control
 	private void ConnectedToServer()
 	{
 		GD.Print("Connected");
-		RpcId(1, "sendPlayerInformation", GetNode<LineEdit>("NameLineEdit").Text, Multiplayer.GetUniqueId(), "server");
+		RpcId(1, "sendPlayerInformation",verifName( GetNode<LineEdit>("NameLineEdit").Text), Multiplayer.GetUniqueId(), "server");
 		addPlayerInItemList();
 		errorLab.Text = "Connected to server";
 
+	}
+
+	private string verifName(string name)
+	{
+		if(name == "")
+		{
+			name = "Banana" + Multiplayer.GetUniqueId();
+		}
+		return name;
 	}
 
 	/// <summary>
@@ -69,7 +79,11 @@ public partial class MultiplayerController : Control
 		else
 		{
 			GD.Print("Player " + id.ToString() + " has disconnected.");
-			// Vous pouvez également gérer la suppression du joueur de la liste ici si besoin
+			errorLab.Text = "Player " + id.ToString() + " has disconnected.";
+			 // Supprimer le joueur de la liste des joueurs
+			GameManager.players.RemoveAll(player => player.Id == id);
+			addPlayerInItemList(); // Mettre à jour la liste des joueurs dans l'interface utilisateur
+
 		}
 	}
 
@@ -102,7 +116,7 @@ public partial class MultiplayerController : Control
 
 		Multiplayer.MultiplayerPeer = peer;
 		GD.Print("Waiting for player ip = " + address + "  port:" + port);
-		sendPlayerInformation(GetNode<LineEdit>("NameLineEdit").Text, 1, "create");
+		sendPlayerInformation(verifName(GetNode<LineEdit>("NameLineEdit").Text), 1, "create");
 		GetNode<LineEdit>("IpLineEdit").Hide();
 		GetNode<LineEdit>("PortLineEdit").Hide();
 		GetNode<Button>("Join").Hide();
@@ -136,6 +150,7 @@ public partial class MultiplayerController : Control
 	public void _on_start_game_button_down()
 	{
 		Rpc("startGame");
+		Rpc("HideController");
 	}
 
 	/// <summary>
@@ -152,8 +167,10 @@ public partial class MultiplayerController : Control
 			GD.Print(item.Name + " is playing");
 		}
 		var scene = ResourceLoader.Load<PackedScene>("res://Scene/TestMultiplayer3D.tscn").Instantiate<Node3D>(); //j'instancie chez tt les joueurs la scene
+	
 		GetTree().Root.AddChild(scene);
-		this.Hide();//je cache le HUD de connexion
+
+		
 	}
 
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer)]
@@ -248,6 +265,9 @@ public partial class MultiplayerController : Control
 		GetNode<LineEdit>("PortLineEdit").Text = "8910";
 
 		GD.Print(GetNode<LineEdit>("PortLineEdit").Text + GetNode<LineEdit>("IpLineEdit").Text);
+
+		
+
 	}
 
 
@@ -278,5 +298,12 @@ public partial class MultiplayerController : Control
 			GD.Print(item.Name, item.Id);
 		};
 	}
+
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
+	private void HideController()
+	{
+		Hide();
+	}
+	
 
 }
